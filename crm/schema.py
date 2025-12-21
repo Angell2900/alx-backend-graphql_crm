@@ -9,7 +9,7 @@ from .filters import CustomerFilter, ProductFilter, OrderFilter
 class CustomerType(DjangoObjectType):
     class Meta:
         model = Customer
-        fields = '__all__'
+        fields = ('id', 'name', 'email', 'phone', 'created_at')
 
 class ProductType(DjangoObjectType):
     class Meta:
@@ -156,19 +156,14 @@ class Mutation(graphene.ObjectType):
     create_order = CreateOrder.Field()
 
 class Query(graphene.ObjectType):
+    customers = graphene.List(CustomerType)
+    customer = graphene.Field(CustomerType, id=graphene.Int())
     all_customers = DjangoFilterConnectionField(CustomerType, filterset_class=CustomerFilter)
     all_products = DjangoFilterConnectionField(ProductType, filterset_class=ProductFilter)
     all_orders = DjangoFilterConnectionField(OrderType, filterset_class=OrderFilter)
     
-    customer = graphene.Field(CustomerType, id=graphene.ID(required=True))
-    product = graphene.Field(ProductType, id=graphene.ID(required=True))
-    order = graphene.Field(OrderType, id=graphene.ID(required=True))
-
-    def resolve_customer(root, info, id):
-        return Customer.objects.get(id=id)
-
-    def resolve_product(root, info, id):
-        return Product.objects.get(id=id)
-
-    def resolve_order(root, info, id):
-        return Order.objects.get(id=id)
+    def resolve_customers(self, info):
+        return Customer.objects.all()
+    
+    def resolve_customer(self, info, id):
+        return Customer.objects.get(pk=id)
